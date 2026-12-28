@@ -751,10 +751,65 @@ class MainActivity : ComponentActivity() {
   );
 
   root.file(
+    '.github/workflows/build-apk.yml',
+    `name: Build & Release Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build Debug APK
+        run: gradle assembleDebug --no-daemon
+
+      - name: Copy APK with versioned name
+        run: cp app/build/outputs/apk/debug/app-debug.apk AuraMusic-v2.0.0-debug.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AuraMusic-debug-apk
+          path: AuraMusic-v2.0.0-debug.apk
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v2.0.0
+          name: AURA MUSIC v2.0.0
+          body: Automated debug APK build for com.auramusic.player (offline MediaStore auto-scanner).
+          files: AuraMusic-v2.0.0-debug.apk
+`,
+  );
+
+  root.file(
     'README.md',
     `# AURA MUSIC — Android Studio Project (com.auramusic.player)
 
-Production-structured Kotlin + Jetpack Compose + Material 3 + Media3 ExoPlayer + Room + DataStore music player project.
+Offline Kotlin + Jetpack Compose + Material 3 + Media3 ExoPlayer + Room + DataStore music player that automatically scans local device storage via MediaStore.
 
 ## Requirements
 - Android Studio Ladybug (2024.2+) or newer
@@ -762,23 +817,25 @@ Production-structured Kotlin + Jetpack Compose + Material 3 + Media3 ExoPlayer +
 - Minimum SDK: Android 8.0 (API 26)
 - Target SDK: Android 15 (API 35)
 
-## Setup & Build
+## Build Locally
 1. Open the \`AuraMusicAndroid/\` folder in Android Studio.
 2. Allow Gradle sync to download AndroidX Media3, Room, DataStore, Compose, and Coil dependencies.
 3. Build a debug APK:
    \`\`\`bash
-   ./gradlew assembleDebug
+   gradle assembleDebug
    \`\`\`
    Output: \`app/build/outputs/apk/debug/app-debug.apk\`
+
+## Automated GitHub Releases Build
+Push these files to the root of a GitHub repository. The included \`.github/workflows/build-apk.yml\` workflow automatically builds \`AuraMusic-v2.0.0-debug.apk\` on GitHub Actions and publishes it to **Releases**.
 
 ## Permissions Used
 - \`READ_MEDIA_AUDIO\` / \`READ_EXTERNAL_STORAGE\` (maxSdkVersion 32): scan local device music via MediaStore.
 - \`READ_MEDIA_IMAGES\`: custom gallery wallpaper picker fallback.
 - \`FOREGROUND_SERVICE\` + \`FOREGROUND_SERVICE_MEDIA_PLAYBACK\`: keep audio playing in the background with MediaSession notification & lock-screen controls.
 - \`POST_NOTIFICATIONS\`: Android 13+ playback notification permission.
-- \`INTERNET\`: strictly for user-initiated authorized HTTPS direct audio downloads via Android DownloadManager.
 
-No Spotify integrations, unauthorized downloaders, telemetry SDKs, or cloud music uploads are included.
+No internet permission, downloads manager, Spotify integrations, telemetry SDKs, or cloud uploads are included.
 `,
   );
 
