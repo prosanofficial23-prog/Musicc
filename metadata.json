@@ -1,0 +1,6 @@
+{
+  "name": "AURA MUSIC",
+  "description": "Simple offline-first music player that automatically scans local storage folders and plays MP3, WAV, FLAC, AAC, M4A, and OGG audio with a 5-band equalizer, visualizer, synchronized lyrics, and custom gallery themes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

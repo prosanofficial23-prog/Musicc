@@ -1,0 +1,186 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --aura-accent: #10b981;
+  --aura-accent-soft: rgba(16, 185, 129, 0.14);
+  --aura-accent-contrast: #04130d;
+  --aura-surface-opacity: 0.96;
+  --aura-bg: #f4f5f8;
+  --aura-surface: #ffffff;
+  --aura-surface-muted: #ebedf2;
+  --aura-border: rgba(15, 23, 42, 0.08);
+  --aura-text: #0f1117;
+  --aura-text-secondary: #525866;
+  --aura-text-muted: #727988;
+}
+
+.dark {
+  --aura-bg: #050507;
+  --aura-surface: #0f1014;
+  --aura-surface-muted: #181a20;
+  --aura-border: rgba(255, 255, 255, 0.08);
+  --aura-text: #f4f5f7;
+  --aura-text-secondary: #a1a6b3;
+  --aura-text-muted: #717684;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+    background-color: var(--aura-bg);
+    color: var(--aura-text);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overscroll-behavior-y: none;
+  }
+
+  .dark body {
+    letter-spacing: 0.008em;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: 'Outfit', system-ui, sans-serif;
+    text-wrap: balance;
+  }
+
+  .font-mono-num {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Accessible focus ring */
+  :focus-visible {
+    outline: 2px solid var(--aura-accent);
+    outline-offset: 2px;
+  }
+}
+
+/* Custom sleek range input for audio seekbar and equalizer sliders */
+input[type='range'].aura-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type='range'].aura-slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 9999px;
+}
+
+input[type='range'].aura-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: var(--aura-accent);
+  margin-top: -5px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+input[type='range'].aura-slider:hover::-webkit-slider-thumb,
+input[type='range'].aura-slider:active::-webkit-slider-thumb {
+  transform: scale(1.2);
+}
+
+input[type='range'].aura-slider::-moz-range-track {
+  height: 4px;
+  border-radius: 9999px;
+}
+
+input[type='range'].aura-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: none;
+  border-radius: 9999px;
+  background: var(--aura-accent);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+
+/* Subtle horizontal & vertical scrollbars */
+.aura-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.aura-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.aura-scroll::-webkit-scrollbar-thumb {
+  background: rgba(128, 128, 140, 0.25);
+  border-radius: 9999px;
+}
+
+.aura-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(128, 128, 140, 0.42);
+}
+
+/* Hide scrollbars for horizontal carousels */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Safe-area support for mobile notches / gesture bars */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+@keyframes auraSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-aura-slide-up {
+  animation: auraSlideUp 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes auraSpinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-slow {
+  animation: auraSpinSlow 24s linear infinite;
+}
