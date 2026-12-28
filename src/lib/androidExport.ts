@@ -775,8 +775,17 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Configure Android SDK (API 35)
+        run: |
+          SDK_DIR="\${ANDROID_HOME:-\${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=\$SDK_DIR" >> "\$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=\$SDK_DIR" >> "\$GITHUB_ENV"
+          echo "sdk.dir=\$SDK_DIR" > local.properties
+          SDKMANAGER="\$(command -v sdkmanager || find "\$SDK_DIR/cmdline-tools" -name sdkmanager -type f 2>/dev/null | sort | tail -n 1 || true)"
+          if [ -n "\$SDKMANAGER" ]; then
+            yes | "\$SDKMANAGER" --sdk_root="\$SDK_DIR" --licenses > /dev/null || true
+            "\$SDKMANAGER" --sdk_root="\$SDK_DIR" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          fi
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
